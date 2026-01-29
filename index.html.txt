@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Be My Valentine?</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* 📸 Memory photo placeholders */
+    .memory-photo {
+      position: fixed;
+      width: 160px;
+      height: 160px;
+      object-fit: contain;
+      background: #fff;
+      border-radius: 18px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+      z-index: 1;
+      opacity: 0.95;
+      padding: 6px;
+    }
+
+    .photo1 { top: 5%; left: 4%; transform: rotate(-8deg); }
+    .photo2 { top: 10%; right: 6%; transform: rotate(6deg); }
+    .photo3 { bottom: 8%; left: 8%; transform: rotate(10deg); }
+    .photo4 { bottom: 6%; right: 10%; transform: rotate(-6deg); }
+    .photo5 { top: 45%; left: 2%; transform: rotate(-12deg); }
+    .photo6 { top: 50%; right: 3%; transform: rotate(12deg); }
+
+    .card {
+      background: white;
+      padding: 40px 60px;
+      border-radius: 20px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+      max-width: 460px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .top-text {
+      font-size: 18px;
+      color: #e75480;
+      margin-bottom: 15px;
+      font-weight: bold;
+    }
+
+    .hero-img {
+      width: 100%;
+      max-width: 260px;
+      height: auto;
+      border-radius: 16px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+
+    h1 { margin-bottom: 26px; color: #e75480; }
+
+    .buttons {
+      height: 180px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 25px;
+      position: relative;
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+      white-space: nowrap;
+    }
+
+    button:hover { box-shadow: 0 10px 20px rgba(0,0,0,0.2); }
+
+    /* ❤️ YES wrapper starts in normal flow (side-by-side) */
+    #yesWrapper {
+      position: relative;
+      z-index: 3;
+      transform-origin: center;
+    }
+
+    /* ✅ Heart button using SVG (no clip-path path(), avoids syntax issues) */
+    #yesBtn {
+      position: relative;
+      width: 120px;
+      height: 110px;
+      padding: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    #yesBtn:focus { outline: none; }
+
+    #yesBtn .heart {
+      width: 120px;
+      height: 110px;
+      display: block;
+      filter: drop-shadow(0 8px 16px rgba(0,0,0,0.18));
+    }
+
+    #yesBtn .yes-label {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -45%);
+      color: #fff;
+      font-weight: 700;
+      font-size: 18px;
+      pointer-events: none;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.25);
+    }
+
+    /* 😈 NO button */
+    #noBtn {
+      position: relative; /* starts side-by-side */
+      background: #6c757d;
+      color: #fff;
+      padding: 10px 22px;
+      border-radius: 30px;
+      z-index: 3;
+    }
+
+    .message {
+      margin-top: 18px;
+      font-size: 28px;
+      color: #e75480;
+      display: none;
+      font-weight: bold;
+      animation: popIn 0.6s ease forwards;
+      text-shadow: 0 4px 18px rgba(255, 77, 109, 0.4);
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.5); opacity: 0; }
+      60% { transform: scale(1.15); opacity: 1; }
+      100% { transform: scale(1); }
+    }
+
+    /* Celebration */
+    .float-item {
+      position: fixed;
+      top: -60px; /* start from top */
+      font-size: 30px;
+      z-index: 9999;
+      pointer-events: none;
+      animation: floatDown var(--dur) linear forwards;
+    }
+
+    @keyframes floatDown {
+      0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+      25% { transform: translate(var(--x1), 25vh) rotate(var(--r1)); }
+      50% { transform: translate(var(--x2), 55vh) rotate(var(--r2)); }
+      75% { transform: translate(var(--x3), 85vh) rotate(var(--r3)); }
+      100% { transform: translate(var(--x4), 120vh) rotate(var(--r4)); opacity: 1; }
+    }
+      25% { transform: translate(var(--x1), 25vh) rotate(var(--r1)); }
+      50% { transform: translate(var(--x2), 55vh) rotate(var(--r2)); }
+      75% { transform: translate(var(--x3), 85vh) rotate(var(--r3)); }
+      100% { transform: translate(var(--x4), 120vh) rotate(var(--r4)); opacity: 1; }
+    }
+    }
+
+    .spark {
+      position: fixed;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      animation: explode 700ms ease-out forwards;
+    }
+
+    @keyframes explode {
+      to { transform: translate(var(--dx), var(--dy)); opacity: 0; }
+    }
+  
+
+    /* 📱 Mobile responsiveness */
+    @media (max-width: 600px) {
+      body {
+        align-items: flex-start;
+        padding-top: 40px;
+      }
+
+      .card {
+        width: 92%;
+        padding: 25px 18px;
+        border-radius: 16px;
+      }
+
+      .hero-img {
+        max-width: 180px;
+      }
+
+      h1 {
+        font-size: 20px;
+        margin-bottom: 18px;
+      }
+
+      .top-text {
+        font-size: 14px;
+      }
+
+      .buttons {
+        height: 140px;
+        gap: 18px;
+      }
+
+      #yesBtn {
+        width: 90px;
+        height: 82px;
+      }
+
+      #yesBtn .heart {
+        width: 90px;
+        height: 82px;
+      }
+
+      #yesBtn .yes-label {
+        font-size: 14px;
+      }
+
+      #noBtn {
+        padding: 8px 16px;
+        font-size: 14px;
+      }
+
+      .memory-photo {
+        width: 90px;
+        height: 90px;
+        opacity: 0.85;
+      }
+
+      .message {
+        font-size: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 📸 Replace these placeholder links with your own photos -->
+  <img src="https://i.postimg.cc/ZKj4FGnT/Whats_App_Image_2026_01_29_at_5_41_05_PMdd.jpg" class="memory-photo photo1" />
+  <img src="https://i.postimg.cc/dtnwmb3T/Whats_App_Image_2026_01_29_at_5_41_06_PM345.jpg" class="memory-photo photo2" />
+  <img src="https://i.postimg.cc/tCDptKJZ/Whats_App_Image_2026_01_29_at_5_41_06_PM3456.jpg" class="memory-photo photo3" />
+  <img src="https://i.postimg.cc/TYQfqz15/Whats_App_Image_2026_01_29_at_5_41_06_PM45678.jpg" class="memory-photo photo4" />
+  <img src="https://i.postimg.cc/PrKTzgJw/Whats_App_Image_2026_01_29_at_5_41_06_PMgfddf.jpg" class="memory-photo photo5" />
+  <img src="https://i.postimg.cc/qvR0m16C/Whats_App_Image_2026_01_29_at_5_44_21_PM634563.jpg" class="memory-photo photo6" />
+
+  <div class="card">
+    <div class="top-text">TO My precious Janym ❤️</div>
+    <img src="https://i.postimg.cc/SKG0L5mn/Whats-App-Image-2026-01-29-at-5-57-15-PMdsfdgfhgv.jpg" class="hero-img" />
+    <h1>Will you be my Valentine? 💖</h1>
+
+    <div class="buttons" id="btnArea">
+      <div id="yesWrapper">
+        <button id="yesBtn" aria-label="Yes">
+          <svg class="heart" viewBox="0 0 32 29.6" aria-hidden="true">
+            <path fill="#ff4d6d" d="M23.6,0c-3.4,0-6.4,2.1-7.6,5.1C14.8,2.1,11.8,0,8.4,0C3.8,0,0,3.8,0,8.4
+              c0,9.4,16,21.2,16,21.2s16-11.8,16-21.2C32,3.8,28.2,0,23.6,0z"/>
+          </svg>
+          <span class="yes-label">Yes</span>
+        </button>
+      </div>
+
+      <button id="noBtn">No</button>
+    </div>
+
+    <div class="message" id="message">Yaaaaaaaay!!! I knew you'd say yes the first time, can't wait to meet you Habebty 💘</div>
+  </div>
+
+  <script>
+    const yesBtn = document.getElementById('yesBtn');
+    const yesWrapper = document.getElementById('yesWrapper');
+    const noBtn = document.getElementById('noBtn');
+    const message = document.getElementById('message');
+    const question = document.querySelector('.card h1');
+    const buttonsArea = document.getElementById('btnArea');
+
+    // Basic sanity checks (helps debugging if something is missing)
+    if (!yesBtn || !yesWrapper || !noBtn || !message) {
+      console.error('Missing required elements:', { yesBtn, yesWrapper, noBtn, message });
+    }
+
+     const noTexts = [
+      "Ты уверена?",
+      "Still no?",
+      "Жок",
+      "Think again",
+      "Why not?",
+      "Подумай ещё",
+      "Come on 😢",
+      "Are you sure?",
+      "Мен аракет кылып жатам",
+      "This is getting awkward",
+      "Ну пожалуйста",
+      "Just once?",
+      "Точно уверена?",
+      "Please?",
+      "You sure sure?",
+      "Эмнеге жок?",
+      "Give it another thought",
+      "Нет",
+      "Pretty please?",
+      "Койчу эми",
+      "Don't do this",
+      "Последний шанс",
+      "Still choosing chaos?",
+      "Я буду грустить",
+      "Try the other one",
+      "Чын элеби?",
+      "What if you said yes?",
+      "Stop being stubborn",
+      "Пожалуйста?",
+      "You missed the Yes button",
+      "Really sure?",
+      "Такыр жокпу?",
+      "I'm asking nicely",
+      "Ну же",
+      "This button is tired",
+      "Ещё раз подумай",
+      "Last chance",
+      "Балким ооба дейсиңби?",
+      "You can’t resist forever",
+      "Main character moment incoming",
+      "Ты же шутишь?",
+      "Don't break my heart 💔",
+      "Сураныч?",
+      "The Yes button feels ignored",
+      "Plot twist: you say yes",
+      "Это уже больно",
+      "Just tap yes",
+      "Дагы ойлончу",
+      "You’re making this dramatic",
+      "Почему нет?",
+      "It’s getting bigger…",
+      "Мен капа болом",
+      "You know you want to",
+      "Акыркы мүмкүнчүлүк",
+      "Soon it will take over",
+      "This is your sign",
+      "Может всё‑таки да?",
+      "Resistance is futile",
+      "Heartbeat intensifies",
+      "Дагы бир жолу ойлон",
+      "Final final chance",
+      "Even the button is nervous",
+      "Жүрөгүм чыдабайт",
+      "Last last chance",
+      "Unbelievable",
+      "Мага кыйын болуп жатат",
+      "Okay now I’m begging",
+      "Скажи да 🙂",
+      "No more chances after this",
+      "Бул оор болуп калды",
+      "Okay maybe one more chance",
+      "Я стараюсь",
+      "Still no???",
+      "Мне станет одиноко",
+      "I refuse to accept this",
+      "Ты точно-точно нет?",
+      "System error: answer must be yes",
+      "Жүрөгүмдү сындырба",
+      "Please reconsider",
+      "Сураныч, макул болчу",
+      "Application pending approval",
+      "Ооба десеңчи 🙂",
+      "You can’t run forever",
+      "Romance is calling",
+      "The audience says yes",
+      "The Yes button is growing 👀",
+      "This is a rom‑com scene",
+      "Why are we still here?",
+      "Button says try again",
+      "Not this one 😅",
+      "Misclick detected",
+      "Confidence level: low",
+      "Recalculating answer...",
+      "That didn’t seem right",
+      "Second thoughts?",
+      "Plot twist loading..."
+    ];
+
+    let noIndex = 0;
+    let yesScale = 1;
+
+    function lockYesToScreenCenter() {
+      yesWrapper.style.position = 'fixed';
+      yesWrapper.style.left = '50%';
+      yesWrapper.style.top = '50%';
+    }
+
+    function applyYesScale(scale) {
+      lockYesToScreenCenter();
+      yesWrapper.style.transform = `translate(-50%, -50%) scale(${scale})`;
+    }
+
+    function launchCelebration() {
+      const emojis = ['💖','🌸','🌹','🍓','🍫','💐','🌺','😘','😚','😙','🥰','💞','💕','💓'];
+
+      const floatInterval = setInterval(() => {
+        for (let i = 0; i < 10; i++) { // more emojis per burst
+          const el = document.createElement('div');
+        el.className = 'float-item';
+        el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        el.style.left = Math.random() * 100 + 'vw';
+        el.style.setProperty('--dur', (4 + Math.random() * 3) + 's');
+        el.style.setProperty('--x1', (Math.random() * 200 - 100) + 'px');
+        el.style.setProperty('--x2', (Math.random() * 300 - 150) + 'px');
+        el.style.setProperty('--x3', (Math.random() * 400 - 200) + 'px');
+        el.style.setProperty('--x4', (Math.random() * 500 - 250) + 'px');
+        el.style.setProperty('--r1', (Math.random() * 180 - 90) + 'deg');
+        el.style.setProperty('--r2', (Math.random() * 360 - 180) + 'deg');
+        el.style.setProperty('--r3', (Math.random() * 540 - 270) + 'deg');
+        el.style.setProperty('--r4', (Math.random() * 720 - 360) + 'deg');
+        document.body.appendChild(el);
+          // do not remove — emojis stay on screen
+              }
+      }, 120);
+
+      const fireworkInterval = setInterval(() => {
+        const x = Math.random() * window.innerWidth;
+        const y = Math.random() * window.innerHeight * 0.6;
+        for (let i = 0; i < 20; i++) {
+          const s = document.createElement('div');
+          s.className = 'spark';
+          const angle = Math.random() * 2 * Math.PI;
+          const dist = Math.random() * 80;
+          s.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+          s.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+          s.style.left = x + 'px';
+          s.style.top = y + 'px';
+          s.style.background = `hsl(${Math.random() * 360}, 100%, 60%)`;
+          document.body.appendChild(s);
+          setTimeout(() => s.remove(), 700);
+        }
+      }, 600);
+
+      // celebration keeps going continuously
+    }
+
+    yesBtn.addEventListener('click', () => {
+      // Hide question and buttons
+      if (question) question.style.display = 'none';
+      if (buttonsArea) buttonsArea.style.display = 'none';
+      message.style.display = 'block';
+      applyYesScale(2);
+      noBtn.style.display = 'none';
+      launchCelebration();
+    });
+
+    function moveNoButtonAway(cursorX, cursorY) {
+      const btnRect = noBtn.getBoundingClientRect();
+      const btnCenterX = btnRect.left + btnRect.width / 2;
+      const btnCenterY = btnRect.top + btnRect.height / 2;
+
+      let dx = btnCenterX - cursorX;
+      let dy = btnCenterY - cursorY;
+      const d = Math.sqrt(dx * dx + dy * dy) || 1;
+      dx /= d;
+      dy /= d;
+
+      const moveAmount = Math.max(window.innerWidth, window.innerHeight) * 0.6;
+      let newLeft = btnRect.left + dx * moveAmount;
+      let newTop = btnRect.top + dy * moveAmount;
+
+      const margin = 40;
+      if (
+        newLeft < margin ||
+        newLeft > window.innerWidth - btnRect.width - margin ||
+        newTop < margin ||
+        newTop > window.innerHeight - btnRect.height - margin
+      ) {
+        newLeft = Math.random() * (window.innerWidth - btnRect.width);
+        newTop = Math.random() * (window.innerHeight - btnRect.height);
+      }
+
+      // After the first escape, let it roam anywhere
+      noBtn.style.position = 'fixed';
+      noBtn.style.left = newLeft + 'px';
+      noBtn.style.top = newTop + 'px';
+      noBtn.style.right = 'auto';
+    }
+
+    function advanceNoText() {
+      noIndex = Math.min(noIndex + 1, noTexts.length - 1);
+      noBtn.textContent = noTexts[noIndex];
+    }
+
+    // Run away immediately, then change text (as you requested)
+    noBtn.addEventListener('mouseenter', (e) => {
+      moveNoButtonAway(e.clientX, e.clientY);
+      setTimeout(() => {
+        yesScale += 0.3;
+        applyYesScale(yesScale);
+        advanceNoText();
+      }, 120);
+    });
+
+    // Only run when *very* close (8px)
+    document.addEventListener('mousemove', (e) => {
+      const btnRect = noBtn.getBoundingClientRect();
+      const btnCenterX = btnRect.left + btnRect.width / 2;
+      const btnCenterY = btnRect.top + btnRect.height / 2;
+
+      const distX = e.clientX - btnCenterX;
+      const distY = e.clientY - btnCenterY;
+      const distance = Math.sqrt(distX * distX + distY * distY);
+
+      if (distance < 8) {
+        moveNoButtonAway(e.clientX, e.clientY);
+      }
+    });
+
+    // Also escape if user tries to click
+    noBtn.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      moveNoButtonAway(e.clientX, e.clientY);
+    });
+
+    // Manual checks (acts like tiny "tests")
+    // 1) Buttons should start side-by-side: both should be visible and inside btnArea.
+    // 2) YES scaling should stay centered: after first NO hover, yesWrapper should be fixed at 50%/50%.
+    window.addEventListener('load', () => {
+      const area = document.getElementById('btnArea');
+      if (!area) return;
+      const areaRect = area.getBoundingClientRect();
+      const yesRect = yesWrapper.getBoundingClientRect();
+      const noRect = noBtn.getBoundingClientRect();
+
+      const yesInArea = yesRect.left >= areaRect.left - 5 && yesRect.right <= areaRect.right + 5;
+      const noInArea = noRect.left >= areaRect.left - 5 && noRect.right <= areaRect.right + 5;
+      console.log('[check] start side-by-side in area:', { yesInArea, noInArea });
+    });
+  </script>
+</body>
+</html>
